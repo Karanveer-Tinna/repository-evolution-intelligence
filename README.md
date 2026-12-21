@@ -88,14 +88,22 @@ The current system implements formal graph modeling, vector retrieval fusion, mu
 
 The target repository is formally represented as a directed, multi-relational attributed graph:
 
-$$\mathcal{G} = (\mathcal{V}, \mathcal{E}, \mathcal{R})$$
+$$
+\mathcal{G} = (\mathcal{V}, \mathcal{E}, \mathcal{R})
+$$
 
 Where:
-* $\mathcal{V}$ is the set of extracted code entities:
-  $$\mathcal{V} = \mathcal{V}_{\text{func}} \cup \mathcal{V}_{\text{class}} \cup \mathcal{V}_{\text{var}} \cup \mathcal{V}_{\text{attr}} \cup \mathcal{V}_{\text{endpoint}} \cup \mathcal{V}_{\text{module}}$$
-* $\mathcal{R}$ is the relation taxonomy:
-  $$\mathcal{R} = \{\text{DEFINES}, \text{INHERITS\_FROM}, \text{CALLS}, \text{USES\_VARIABLE}, \text{ATTRIBUTE\_ACCESS}, \text{HTTP\_CALLS}\}$$
-* $\mathcal{E} \subseteq \mathcal{V} \times \mathcal{R} \times \mathcal{V}$ is the set of directed labeled edges connecting dependencies.
+- $\mathcal{V}$ is the set of extracted code entities:
+  $$
+  \mathcal{V} = \mathcal{V}_{\text{func}} \cup \mathcal{V}_{\text{class}} \cup \mathcal{V}_{\text{var}} \cup \mathcal{V}_{\text{attr}} \cup \mathcal{V}_{\text{endpoint}} \cup \mathcal{V}_{\text{module}}
+  $$
+- $\mathcal{R}$ is the relation taxonomy:
+  $$
+  \mathcal{R} = \{\text{DEFINES}, \text{INHERITS\_FROM}, \text{CALLS}, \text{USES\_VARIABLE}, \text{ATTRIBUTE\_ACCESS}, \text{HTTP\_CALLS}\}
+  $$
+- $
+\mathcal{E} \subseteq \mathcal{V} \times \mathcal{R} \times \mathcal{V}
+$ is the set of directed labeled edges connecting dependencies.
 
 ### 3.2 Architecture 1: Static Dependency + RAG Fusion
 
