@@ -108,16 +108,7 @@ $$
 
 **2. Relation taxonomy ($\mathcal{R}$):**
 
-$$
-\mathcal{R} = \{
-\text{DEFINES},
-\text{INHERITS\_FROM},
-\text{CALLS},
-\text{USES\_VARIABLE},
-\text{ATTRIBUTE\_ACCESS},
-\text{HTTP\_CALLS}
-\}
-$$
+$\mathcal{R} = \{\text{DEFINES}, \text{INHERITS\_FROM}, \text{CALLS}, \text{USES\_VARIABLE}, \text{ATTRIBUTE\_ACCESS}, \text{HTTP\_CALLS}\}$
 
 **3. Directed labeled dependency edges ($\mathcal{E}$):**
 
@@ -130,25 +121,60 @@ These edges represent the relationships and dependencies between extracted code 
 
 ### 3.2 Architecture 1: Static Dependency + RAG Fusion
 
-Given a target symbol $t \in \mathcal{V}$ and a code modification diff query $q$:
+Given a target symbol $t \in \mathcal{V}$ and a code modification diff query $q$, the system combines graph-based dependency information with semantic similarity to identify potentially impacted code entities.
 
-1. **Graph Proximity Score:**
-   $$S_{\text{graph}}(e, t) = \begin{cases} 
-   0.9, & \text{if } e \in \text{Pred}_{\mathcal{G}}(t) \quad (\text{Direct Callers / Dependents}) \\
-   0.7, & \text{if } e \in \text{Succ}_{\mathcal{G}}(t) \quad (\text{Callees / Dependencies}) \\
-   0.0, & \text{otherwise}
-   \end{cases}$$
+**1. Graph Proximity Score**
 
-2. **Semantic Vector Similarity Score:**
-   Using TF-IDF document embedding vectors $\mathbf{v}_q, \mathbf{v}_e \in \mathbb{R}^d$:
-   $$S_{\text{vector}}(e, q) = \cos(\mathbf{v}_q, \mathbf{v}_e) = \frac{\mathbf{v}_q \cdot \mathbf{v}_e}{\|\mathbf{v}_q\|_2 \|\mathbf{v}_e\|_2}$$
+The graph proximity score measures the structural relationship between a candidate entity $e$ and the target symbol $t$.
 
-3. **Weighted Score Fusion:**
-   With parameter $\alpha \in [0, 1]$ (default $\alpha = 0.6$):
-   $$S_{\text{fusion}}(e) = \alpha \cdot S_{\text{graph}}(e, t) + (1 - \alpha) \cdot S_{\text{vector}}(e, q)$$
+$$
+S_{\text{graph}}(e,t) =
+\begin{cases}
+0.9 & \text{if } e \in \text{Pred}_{\mathcal{G}}(t) \\
+0.7 & \text{if } e \in \text{Succ}_{\mathcal{G}}(t) \\
+0.0 & \text{otherwise}
+\end{cases}
+$$
 
-Candidates are then ranked in descending order:
-$$\pi_{\text{static}} = \text{argsort}_{e \in \mathcal{V}} \big( -S_{\text{fusion}}(e) \big)$$
+Where:
+- $\text{Pred}_{\mathcal{G}}(t)$ represents direct predecessors (callers / dependents).
+- $\text{Succ}_{\mathcal{G}}(t)$ represents direct successors (callees / dependencies).
+
+**2. Semantic Vector Similarity Score**
+
+Using TF-IDF document embedding vectors $\mathbf{v}_q, \mathbf{v}_e \in \mathbb{R}^d$, semantic similarity is calculated using cosine similarity:
+
+$$
+S_{\text{vector}}(e,q) =
+\frac{\mathbf{v}_q \cdot \mathbf{v}_e}
+{\|\mathbf{v}_q\|_2 \|\mathbf{v}_e\|_2}
+$$
+
+Where:
+- $\mathbf{v}_q$ is the vector representation of the code modification query.
+- $\mathbf{v}_e$ is the vector representation of candidate entity $e$.
+- $d$ represents the embedding vector dimensionality.
+
+**3. Weighted Score Fusion**
+
+The graph proximity and semantic similarity scores are combined using a weighted fusion parameter $\alpha \in [0,1]$, with a default value of $\alpha = 0.6$.
+
+$$
+S_{\text{fusion}}(e) =
+\alpha \cdot S_{\text{graph}}(e,t)
++
+(1-\alpha) \cdot S_{\text{vector}}(e,q)
+$$
+
+Candidates are subsequently ranked in descending order of their weighted fusion scores:
+
+$$
+\pi_{\text{static}} =
+\operatorname{argsort}_{e \in \mathcal{V}}
+\left(-S_{\text{fusion}}(e)\right)
+$$
+
+The resulting ranking prioritizes entities based on their structural dependencies and semantic relevance to the modification query.
 
 ### 3.3 Architecture 2: Multi-Agent Consensus Formulation
 
